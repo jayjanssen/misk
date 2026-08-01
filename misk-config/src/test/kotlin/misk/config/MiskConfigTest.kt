@@ -1,6 +1,5 @@
 package misk.config
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.google.inject.util.Modules
 import jakarta.inject.Inject
 import java.io.File
@@ -24,6 +23,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.slf4j.event.Level
+import tools.jackson.databind.ObjectMapper
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables
 import uk.org.webcompere.systemstubs.jupiter.SystemStub
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension
@@ -229,7 +229,8 @@ class MiskConfigTest {
       assertFailsWith<IllegalStateException> {
         MiskConfig.load<TestConfig>(TestConfig::class.java, "unknownproperty", TESTING, failOnUnknownProperties = true)
       }
-    assertThat(exception).hasMessageContaining("Unrecognized field \"blue_items\"")
+    // Jackson 3 renamed "field" to "property" throughout its diagnostics.
+    assertThat(exception).hasMessageContaining("Unrecognized property \"blue_items\"")
   }
 
   @Test
